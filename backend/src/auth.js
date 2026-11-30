@@ -199,11 +199,11 @@ auth.post("/login", limit, async (req, _res, next) => {
     fail(401, "Telefone ou senha incorretos.");
   if (user.role === "staff" && (!user.staffEnabled || user.status !== "approved"))
     fail(403, "Conta da equipe bloqueada. Consulte o Master Principal.");
-  // Exclusivamente na entrada de Cliente: uma credencial administrativa
-  // válida apresenta o acesso ao Master depois da autenticação.
-  // Na tela de Motorista, o login administrativo não cria sessão nem
-  // revela a existência da conta para senhas incorretas.
-  if (req.body.role === "cliente" &&
+  // Se credenciais administrativas válidas forem informadas na entrada
+  // Cliente/Motorista do PWA, oferecer acesso Master somente após
+  // autenticação completa. Não mostrar atalhos públicos ou revelar
+  // existência de conta administrativa com senha incorreta.
+  if (["cliente", "motorista"].includes(req.body.role) &&
       ["master", "staff"].includes(user.role))
     return res.json({ user: await issueSession(req, res, user), adminAccess: true });
   if (!roles.includes(req.body.role) ||

@@ -66,35 +66,3 @@ test("colaborador desabilitado não ganha sessão Master pelo login Cliente",asy
   assert.equal(reply.data.adminAccess,undefined);
   assert.equal(reply.response.headers.get("set-cookie"),null);
 });
-
-test("entrada de Motorista nunca oferece Master mesmo com senha administrativa correta",async t=>{
-  const hash=await hashPassword("Segura123456");
-  const account={_id:"507f1f77bcf86cd799439014",name:"Administrador",
-    phone:"69966666666",role:"master",status:"approved",passwordHash:hash};
-  t.mock.method(Account,"findOne",()=>({select:async()=>account}));
-  const created=[];
-  t.mock.method(Session,"create",async row=>{created.push(row);return row});
-  const base=await serve(t);
-  const reply=await login(base,"motorista",account.phone,"Segura123456");
-  assert.equal(reply.response.status,403);
-  assert.equal(reply.data.adminAccess,undefined);
-  assert.equal(created.length,0,"Motorista não deve criar sessão Master");
-  assert.equal(reply.response.headers.get("set-cookie"),null);
-});
-
-test("cliente autorizado da equipe continua podendo abrir Master, motorista não",async t=>{
-  const hash=await hashPassword("Segura123456");
-  const account={_id:"507f1f77bcf86cd799439015",name:"Atendimento",
-    phone:"69955555555",role:"staff",status:"approved",staffEnabled:true,
-    teamRole:"atendimento",mustChangePassword:false,passwordHash:hash};
-  t.mock.method(Account,"findOne",()=>({select:async()=>account}));
-  t.mock.method(Session,"create",async row=>row);
-  const base=await serve(t);
-  const driver=await login(base,"motorista",account.phone,"Segura123456");
-  assert.equal(driver.response.status,403);
-  assert.equal(driver.data.adminAccess,undefined);
-  const client=await login(base,"cliente",account.phone,"Segura123456");
-  assert.equal(client.response.status,200);
-  assert.equal(client.data.adminAccess,true);
-  assert.equal(client.data.user.role,"master");
-});
