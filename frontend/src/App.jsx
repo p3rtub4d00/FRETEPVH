@@ -1600,7 +1600,7 @@ export default function App({ user, onLogout, onExpired, adminSessionAvailable =
                   <ChevronRight size={18} aria-hidden="true" />
                 </button>
               )}
-              {area !== "master" && adminSessionAvailable && (
+              {area === "cliente" && adminSessionAvailable && (
                 <a className="profile-admin-access" href="/master">
                   <ShieldCheck size={17} aria-hidden="true"/>
                   Acesso administrativo
